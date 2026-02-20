@@ -1,13 +1,8 @@
 if(process.env.NODE_ENV!=="production"){
   require("dotenv").config();
 }
-// require("dotenv").config();
-// console.log(process.env.SECRET);
 const express = require("express");
 const app = express();
-// app.locals.success = [];
-// app.locals.error = [];
-// app.locals.currUser = null;
 const mongoose = require("mongoose");
 const Listing = require("./models/listing.js");
 const path = require("path");
@@ -34,8 +29,8 @@ const userRouter = require("./routes/user.js");
 const reviewRouter = require("./routes/review.js");
 
 
-// const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
-const dbUrl = process.env.ATLASDB_URL;
+const MONGO_URL = "mongodb://127.0.0.1:27017/wanderlust";
+// const dbUrl = process.env.ATLASDB_URL;
 
 
 
@@ -48,7 +43,7 @@ main()
   });
 
 async function main() {
-  await mongoose.connect(dbUrl);
+  await mongoose.connect(MONGO_URL);
 }
 
 
@@ -62,22 +57,18 @@ app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname,"public")));
 
 
-const store = MongoStore.create({
-  mongoUrl: dbUrl,
-  collectionName: "sessions",
-  crypto: {
-    secret: process.env.SECRET,
-  },
-  touchAfter: 24 * 3600,
-});
-
-// store.on("error", () =>{
-//   console.log("SESSION STORE ERROR", e);
+// const store = MongoStore.create({
+//   mongoUrl: dbUrl,
+//   collectionName: "sessions",
+//   crypto: {
+//     secret: process.env.SECRET,
+//   },
+//   touchAfter: 24 * 3600,
 // });
 
 
+
 const sessionOption ={
-  store,
   secret : process.env.SECRET,
   resave: false,
   saveUninitialized: true,
@@ -212,6 +203,19 @@ app.post("/listings/:id/reviews",validateReview, wrapAsync(async(req,res)=>{
   res.send("new review saved");
 
 }));
+// app.post("/listings/:id/reviews", validateReview, wrapAsync(async (req, res) => {
+//   const listing = await Listing.findById(req.params.id);
+
+//   const newReview = new Review(req.body.review);
+//   newReview.author = req.user._id;
+
+//   await newReview.save();
+//   listing.reviews.push(newReview);
+//   await listing.save();
+
+//   req.flash("success", "Review added successfully!");
+//   res.redirect(`/listings/${listing._id}`);
+// }));
 
 
 //Delete Review Route
@@ -243,6 +247,12 @@ app.delete("/listings/:id/reviews/:reviewId", async (req, res) => {
 //   console.log("sample was saved");
 //   res.send("successful testing");
 // });
+
+
+app.get("/", (req, res) => {
+  res.redirect("/listings");
+});
+
 
 app.all("*", (req, res, next) => {
   next(new ExpressError(404, "Page Not Found"));

@@ -1,3 +1,8 @@
+/* html, body {
+    height: 100%;
+    margin: 0;
+} */
+
 body{ 
   font-family: "Plus Jakarta Sans", sans-serif;
   display: flex;
@@ -6,6 +11,10 @@ body{
   /* font-optical-sizing: auto;
   font-weight: <weight>;
   font-style: normal; */
+}
+
+.main-content {
+    flex: 1;
 }
 
 .navbar{
@@ -39,6 +48,7 @@ body{
     width: 100%;
     
     display: flex;
+    
     justify-content: center;
     align-items: center;
     
